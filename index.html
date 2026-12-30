@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10131b">
+<title>EDIT PRO STUDIO</title>
+<style>
+:root{color-scheme:dark;--bg:#10131b;--panel:#191f2b;--muted:#9aa6b8;--accent:#8b7cff;--line:#2a3343}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(150deg,#10131b,#17152a);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#f6f7fb}
+header{padding:22px 18px 14px;max-width:900px;margin:auto}h1{font-size:25px;margin:0 0 5px;letter-spacing:.3px}header p{margin:0;color:var(--muted);font-size:13px}
+main{max-width:900px;margin:auto;padding:8px 14px 40px}.tabs{display:flex;gap:8px;margin:8px 0 14px}.tab,button,.filebtn{border:1px solid var(--line);background:#222a39;color:#fff;border-radius:12px;padding:11px 14px;font-weight:650;font-size:14px}.tab.active,button.primary,.filebtn{background:var(--accent);border-color:transparent}.panel{background:rgba(25,31,43,.96);border:1px solid var(--line);border-radius:18px;padding:15px;margin-bottom:13px}.upload{display:flex;align-items:center;justify-content:center;min-height:150px;border:1.5px dashed #59647a;border-radius:14px;text-align:center;color:var(--muted);padding:18px}.upload strong{display:block;color:#fff;margin-bottom:5px}.preview{margin-top:13px;background:#090b10;border-radius:14px;min-height:180px;display:flex;align-items:center;justify-content:center;overflow:hidden}.preview img,.preview video{display:block;max-width:100%;max-height:55vh;object-fit:contain}.empty{color:#768196;padding:28px;text-align:center}.controls{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:15px}.control{background:#202736;padding:10px;border-radius:12px}.control label{display:flex;justify-content:space-between;font-size:12px;color:#c6cede;margin-bottom:8px}.control input{width:100%;accent-color:var(--accent)}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.actions button{flex:1}.small{font-size:12px;color:var(--muted);line-height:1.5}.hidden{display:none!important}.video-tools{display:grid;gap:12px}.video-tools input[type=range]{width:100%;accent-color:var(--accent)}.status{font-size:12px;color:#b8c2d2;margin-top:8px;min-height:16px}
+@media(max-width:480px){.controls{grid-template-columns:1fr 1fr}.actions button{flex:1 1 42%}}
+</style>
+</head>
+<body>
+<header><h1>EDIT PRO STUDIO</h1><p>Studio edit foto & video pribadi · Pemrosesan di perangkatmu</p></header>
+<main>
+<div class="tabs"><button class="tab active" id="photoTab">📷 Edit Foto</button><button class="tab" id="videoTab">🎬 Video</button></div>
+<section id="photoPanel" class="panel">
+<label class="upload" for="photoFile"><span><strong>Pilih foto dari iPhone</strong>JPG, PNG, atau WebP · Ketuk untuk membuka foto</span></label>
+<input id="photoFile" type="file" accept="image/*" class="hidden">
+<div class="preview" id="photoPreview"><div class="empty">Foto yang kamu pilih akan muncul di sini</div></div>
+<div class="controls">
+<div class="control"><label>Terang <output id="brightVal">100%</output></label><input id="bright" type="range" min="30" max="200" value="100"></div>
+<div class="control"><label>Kontras <output id="contrastVal">100%</output></label><input id="contrast" type="range" min="30" max="200" value="100"></div>
+<div class="control"><label>Saturasi <output id="satVal">100%</output></label><input id="sat" type="range" min="0" max="200" value="100"></div>
+<div class="control"><label>Blur <output id="blurVal">0px</output></label><input id="blur" type="range" min="0" max="8" value="0" step=".5"></div>
+</div>
+<div class="actions"><button id="warm">Hangat</button><button id="mono">Hitam Putih</button><button id="reset">Reset</button><button class="primary" id="savePhoto">Simpan Foto</button></div>
+<p class="small">Catatan: kontrol blur di sini memberi efek blur pada seluruh foto. Ekspor foto dilakukan langsung di perangkat, tanpa kredit atau langganan.</p>
+<div class="status" id="photoStatus"></div>
+</section>
+<section id="videoPanel" class="panel hidden">
+<label class="upload" for="videoFile"><span><strong>Pilih video dari iPhone</strong>MP4 atau MOV yang didukung Safari</span></label>
+<input id="videoFile" type="file" accept="video/*" class="hidden">
+<div class="preview" id="videoPreview"><div class="empty">Video yang kamu pilih akan muncul di sini</div></div>
+<div class="video-tools">
+<div class="control"><label>Mulai potongan <output id="startVal">0.0 dtk</output></label><input id="start" type="range" min="0" max="0" value="0" step=".1"></div>
+<div class="control"><label>Akhir potongan <output id="endVal">0.0 dtk</output></label><input id="end" type="range" min="0" max="0" value="0" step=".1"></div>
+<div class="control"><label>Kecepatan <output id="speedVal">1×</output></label><input id="speed" type="range" min=".25" max="2" value="1" step=".25"></div>
+</div>
+<div class="actions"><button id="playClip">Putar potongan</button><button id="resetVideo">Reset</button></div>
+<p class="small">Versi awal ini mendukung pemilihan dan pratinjau video, pengaturan rentang potongan, serta kecepatan pemutaran. Ekspor video hasil edit belum tersedia di versi awal.</p>
+<div class="status" id="videoStatus"></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let image=null, video=null, objectUrl=null;
+const ids=['bright','contrast','sat','blur'];
+function filter(){return `brightness(${$('bright').value}%) contrast(${$('contrast').value}%) saturate(${$('sat').value}%) blur(${$('blur').value}px)`;}
+function updatePhoto(){if(!image)return;image.style.filter=filter();ids.forEach(id=>$(id+'Val').textContent=$(id).value+(id==='blur'?'px':'%'));}
+ids.forEach(id=>$(id).addEventListener('input',updatePhoto));
+$('photoFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=URL.createObjectURL(f);image=new Image();image.onload=()=>{$('photoPreview').replaceChildren(image);image.style.maxWidth='100%';image.style.maxHeight='55vh';image.style.objectFit='contain';updatePhoto();$('photoStatus').textContent='Foto siap diedit.'};image.src=objectUrl;});
+$('warm').onclick=()=>{$('bright').value=108;$('contrast').value=108;$('sat').value=115;$('blur').value=0;updatePhoto()};
+$('mono').onclick=()=>{$('sat').value=0;updatePhoto()};
+$('reset').onclick=()=>{ids.forEach(id=>$(id).value=id==='blur'?0:100);updatePhoto()};
+$('savePhoto').onclick=()=>{if(!image){$('photoStatus').textContent='Pilih foto terlebih dahulu.';return}const c=document.createElement('canvas');c.width=image.naturalWidth;c.height=image.naturalHeight;const ctx=c.getContext('2d');ctx.filter=filter();ctx.drawImage(image,0,0);c.toBlob(blob=>{if(!blob){$('photoStatus').textContent='Foto tidak dapat diekspor.';return}const a=document.createElement('a');const u=URL.createObjectURL(blob);a.href=u;a.download='edit-pro-studio.png';a.click();setTimeout(()=>URL.revokeObjectURL(u),1500);$('photoStatus').textContent='Ekspor foto dimulai.'},'image/png')};
+$('photoTab').onclick=()=>{ $('photoTab').classList.add('active');$('videoTab').classList.remove('active');$('photoPanel').classList.remove('hidden');$('videoPanel').classList.add('hidden')};
+$('videoTab').onclick=()=>{ $('videoTab').classList.add('active');$('photoTab').classList.remove('active');$('videoPanel').classList.remove('hidden');$('photoPanel').classList.add('hidden')};
+$('videoFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=URL.createObjectURL(f);video=document.createElement('video');video.src=objectUrl;video.controls=true;video.playsInline=true;video.onloadedmetadata=()=>{const d=video.duration;$('start').max=d;$('end').max=d;$('end').value=d;$('startVal').textContent='0.0 dtk';$('endVal').textContent=d.toFixed(1)+' dtk';$('videoPreview').replaceChildren(video);$('videoStatus').textContent='Video siap dipratinjau.'};});
+$('start').oninput=()=>{$('startVal').textContent=Number($('start').value).toFixed(1)+' dtk';if(Number($('start').value)>Number($('end').value))$('end').value=$('start').value;$('endVal').textContent=Number($('end').value).toFixed(1)+' dtk'};
+$('end').oninput=()=>{$('endVal').textContent=Number($('end').value).toFixed(1)+' dtk';if(Number($('end').value)<Number($('start').value))$('start').value=$('end').value;$('startVal').textContent=Number($('start').value).toFixed(1)+' dtk'};
+$('speed').oninput=()=>{if(video)video.playbackRate=Number($('speed').value);$('speedVal').textContent=$('speed').value+'×'};
+$('playClip').onclick=async()=>{if(!video){$('videoStatus').textContent='Pilih video terlebih dahulu.';return}video.pause();video.currentTime=Number($('start').value);video.playbackRate=Number($('speed').value);try{await video.play();$('videoStatus').textContent='Memutar pratinjau potongan.';const stop=()=>{if(video&&video.currentTime>=Number($('end').value)){video.pause();video.removeEventListener('timeupdate',stop)}};video.addEventListener('timeupdate',stop)}catch(e){$('videoStatus').textContent='Tekan tombol play pada video untuk memulai.'}};
+$('resetVideo').onclick=()=>{if(!video)return;video.pause();$('start').value=0;$('end').value=video.duration;$('speed').value=1;video.playbackRate=1;$('startVal').textContent='0.0 dtk';$('endVal').textContent=video.duration.toFixed(1)+' dtk';$('speedVal').textContent='1×';$('videoStatus').textContent='Pengaturan video direset.'};
+</script>
+</body></html>
